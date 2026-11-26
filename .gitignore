@@ -1,6 +1,7 @@
 target/
 node_modules/
 dist/
+.vercel/
 data/*.mv.db
 data/*.trace.db
 data/*.lock.db
@@ -8,4 +9,5 @@ data/*.temp.db
 !data/.gitkeep
 .env
 .env.*
-!.env.example
+!/backend/.env.example
+!/frontend/.env.example

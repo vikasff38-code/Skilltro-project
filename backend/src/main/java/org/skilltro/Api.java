@@ -3,9 +3,13 @@ package org.skilltro;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import static org.skilltro.Domain.*;
@@ -14,6 +18,8 @@ import static org.skilltro.Domain.*;
 @RestController
 @RequestMapping("/api")
 class Api {
+  static final String CSRF_SESSION_KEY="skilltro.csrfToken";
+  private static final SecureRandom CSRF_RANDOM=new SecureRandom();
   private final SkillTroService service;
   Api(SkillTroService service){this.service=service;}
 
@@ -21,6 +27,11 @@ class Api {
   AuthResponse register(@Valid @RequestBody RegisterRequest in,HttpSession session,HttpServletRequest request){User u=service.register(in);request.changeSessionId();session.setAttribute("uid",u.id);return auth(u);}
   @PostMapping("/auth/login") AuthResponse login(@Valid @RequestBody LoginRequest in,HttpSession session,HttpServletRequest request){User u=service.authenticate(in);request.changeSessionId();session.setAttribute("uid",u.id);return auth(u);}
   @PostMapping("/auth/logout") Map<String,String> logout(HttpSession s){s.invalidate();return Map.of("message","Signed out");}
+  @GetMapping("/auth/csrf") ResponseEntity<Map<String,String>> csrf(HttpSession session){
+    String token=(String)session.getAttribute(CSRF_SESSION_KEY);
+    if(token==null){byte[] bytes=new byte[32];CSRF_RANDOM.nextBytes(bytes);token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);session.setAttribute(CSRF_SESSION_KEY,token);}
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("token",token));
+  }
   @GetMapping("/auth/me") AuthResponse me(HttpSession s){return auth(current(s));}
   @GetMapping("/skills") List<Map<String,Object>> allSkills(){return service.allSkills();}
 

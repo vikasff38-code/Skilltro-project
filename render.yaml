@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: skilltro-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/skills
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: local,production
+      - key: H2_DATABASE_URL
+        value: "jdbc:h2:file:/tmp/skilltro;DB_CLOSE_ON_EXIT=FALSE"
+      - key: H2_DATABASE_USERNAME
+        value: sa
+      - key: H2_DATABASE_PASSWORD
+        generateValue: true
+      - key: SKILLTRO_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: SKILLTRO_SESSION_COOKIE_SAME_SITE
+        value: "none"
+      - key: SKILLTRO_SESSION_COOKIE_SECURE
+        value: "true"

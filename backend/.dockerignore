@@ -1,0 +1,12 @@
+.git
+.vercel
+.env
+.env.*
+!.env.example
+data
+dist
+node_modules
+target
+work
+*.mv.db
+*.trace.db
