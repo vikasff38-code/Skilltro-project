@@ -3,7 +3,7 @@ WORKDIR /workspace
 COPY pom.xml mvnw ./
 COPY .mvn .mvn
 COPY src src
-RUN chmod +x ./mvnw && ./mvnw -B -DskipTests package
+RUN chmod +x ./mvnw && MAVEN_CONFIG= ./mvnw -B -DskipTests package
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
